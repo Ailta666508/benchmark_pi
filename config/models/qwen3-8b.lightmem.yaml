@@ -1,0 +1,84 @@
+model:
+  model: qwen3-8b
+  base_url: "${QWEN_BASE_URL}"
+  api_key: "${QWEN_API_KEY}"
+  provider: custom
+  max_tokens: 8192
+  temperature: 0.1
+  max_tool_iterations: 120
+  memory_window: 100
+  request_timeout: 360.0
+  extra_body:
+    enable_thinking: false
+
+user_agent:
+  model: gpt-5-mini
+  base_url: "${OPENAI_BASE_URL}"
+  api_key: "${OPENAI_API_KEY}"
+  temperature: 0.0
+  request_timeout: 360.0
+  max_concurrency: 16
+  max_retries: 4
+
+judger:
+  model: gpt-5-mini
+  base_url: "${OPENAI_BASE_URL}"
+  api_key: "${OPENAI_API_KEY}"
+  temperature: 0.0
+  request_timeout: 360.0
+  max_concurrency: 32
+  max_retries: 4
+  reasoning_effort: high
+
+tools:
+  brave_search_api_key: ""
+
+memory_backend:
+  enabled: true
+  provider: lightmem
+  namespace: pibench-qwen3-8b-lightmem
+  top_k: 5
+  retrieve: true
+  add: true
+  lightmem:
+    force_segment: true
+    force_extract: true
+    config:
+      pre_compress: false
+      topic_segment: true
+      precomp_topic_shared: false
+      topic_segmenter:
+        model_name: llmlingua-2
+        configs:
+          model_name: "${LIGHTMEM_LLMLINGUA_MODEL_PATH}"
+          device_map: cpu
+          buffer_len: 512
+          layers: [0, 1]
+      messages_use: hybrid
+      metadata_generate: true
+      text_summary: true
+      memory_manager:
+        model_name: openai
+        configs:
+          model: "${MEMORY_LLM_MODEL}"
+          api_key: "${MEMORY_LLM_API_KEY}"
+          openai_base_url: "${MEMORY_LLM_BASE_URL}"
+          max_tokens: 4000
+          temperature: 0.1
+      extract_threshold: 0.1
+      index_strategy: embedding
+      text_embedder:
+        model_name: openai
+        configs:
+          model: "${MEMORY_EMBEDDING_MODEL}"
+          api_key: "${MEMORY_EMBEDDING_API_KEY}"
+          openai_base_url: "${MEMORY_EMBEDDING_BASE_URL}"
+          embedding_dims: 1536
+      retrieve_strategy: embedding
+      embedding_retriever:
+        model_name: qdrant
+        configs:
+          collection_name: pibench_qwen3_8b_lightmem
+          path: /root/.nanobot/external_memory/lightmem/qwen3-8b/qdrant
+          embedding_model_dims: 1536
+      update: offline

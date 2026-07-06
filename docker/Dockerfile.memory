@@ -1,0 +1,24 @@
+FROM zzzhr97/pi-bench:latest
+
+RUN python -m pip install --upgrade pip
+
+RUN python -m pip install "mem0ai>=2.0.11"
+
+# LightMem pins openai==2.3.0 upstream; Pi-Bench/NanoBot uses openai>=2.8.0.
+# Install LightMem without deps, install the deps used by this integration,
+# then keep the newer OpenAI SDK.
+RUN python -m pip install \
+    --index-url https://download.pytorch.org/whl/cpu \
+    "torch==2.8.0+cpu"
+
+RUN python -m pip install \
+    "transformers==4.57.0" \
+    "sentence-transformers==5.1.1" \
+    "accelerate==1.10.1" \
+    "llmlingua==0.2.2" \
+    "qdrant-client==1.15.1" \
+    "tiktoken==0.12.0" \
+    "rank-bm25>=0.2.2"
+
+RUN python -m pip install --no-deps "https://github.com/zjunlp/LightMem/archive/refs/heads/main.zip"
+RUN python -m pip install "openai>=2.8.0"
